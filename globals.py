@@ -7,11 +7,11 @@ CONFIG_PATH = os.path.abspath(os.path.join(__file__,"../config.json"))
 GLOBALS = {}
 
 #globals
-GLOBALS["CURRENT_BUFFER_INDEX"] = 0
-GLOBALS["BUFFERS"] = []
+GLOBALS["CURRENT_BUFFER_KEY"] = "main"
+GLOBALS["BUFFERS"] = {}
 GLOBALS["PAPERCLIP"] = None
 
-# Les clés suivantes seront synchronisées avec GLOBALS["BUFFERS"][GLOBALS["CURRENT_BUFFER_INDEX"]]
+# Les clés suivantes seront synchronisées avec GLOBALS["BUFFERS"][GLOBALS["CURRENT_BUFFER_KEY"]]
 GLOBALS["FILENAME"] = None
 GLOBALS["BUFFER"]: List[str] = None #lines of the opened file
 GLOBALS["MODULE_BUFFER"]: List[str] = None # a display for modules
@@ -59,7 +59,6 @@ GLOBALS["CTRL_X_KEY"] = b"\x18"
 GLOBALS["CTRL_V_KEY"] = b"\x16"
 GLOBALS["CTRL_B_KEY"] = b"\x02" # Switch/Create Buffer
 GLOBALS["CTRL_G_KEY"] = b"\x07" # Go to Main Buffer
-GLOBALS["CTRL_E_KEY"] = b"\x05" # Execute Buffer Content
 
 # reading the configuration
 with open(CONFIG_PATH,"r") as config:

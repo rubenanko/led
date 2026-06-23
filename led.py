@@ -43,7 +43,7 @@ def openFile(filename: str,line_index: int = 0):
         "LEXER": GLOBALS["LEXER"],
         "TYPE": "FILE"
     }]
-    GLOBALS["CURRENT_BUFFER_INDEX"] = 0
+    GLOBALS["CURRENT_BUFFER_KEY"] = "main"
 
     initBuffers()
 

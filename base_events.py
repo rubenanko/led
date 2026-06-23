@@ -12,7 +12,7 @@ def initBuffers():
 
 def save_current_buffer_state():
     if not GLOBALS["BUFFERS"]: return
-    idx = GLOBALS["CURRENT_BUFFER_INDEX"]
+    key = GLOBALS["CURRENT_BUFFER_KEY"]
     state = {
         "FILENAME": GLOBALS["FILENAME"],
         "BUFFER": list(GLOBALS["BUFFER"]),
@@ -21,12 +21,12 @@ def save_current_buffer_state():
         "NUMBER_OF_DIGITS": GLOBALS["NUMBER_OF_DIGITS"],
         "IS_FILE_SAVED": GLOBALS["IS_FILE_SAVED"],
         "LEXER": GLOBALS["LEXER"],
-        "TYPE": GLOBALS["BUFFERS"][idx].get("TYPE", "FILE")
+        "TYPE": GLOBALS["BUFFERS"][key].get("TYPE", "FILE")
     }
-    GLOBALS["BUFFERS"][idx] = state
+    GLOBALS["BUFFERS"][key] = state
 
-def load_buffer_state(idx):
-    state = GLOBALS["BUFFERS"][idx]
+def load_buffer_state(key):
+    state = GLOBALS["BUFFERS"][key]
     GLOBALS["FILENAME"] = state["FILENAME"]
     GLOBALS["BUFFER"] = state["BUFFER"]
     GLOBALS["LINE_INDEX"] = state["LINE_INDEX"]
@@ -34,7 +34,7 @@ def load_buffer_state(idx):
     GLOBALS["NUMBER_OF_DIGITS"] = state["NUMBER_OF_DIGITS"]
     GLOBALS["IS_FILE_SAVED"] = state["IS_FILE_SAVED"]
     GLOBALS["LEXER"] = state["LEXER"]
-    GLOBALS["CURRENT_BUFFER_INDEX"] = idx
+    GLOBALS["CURRENT_BUFFER_KEY"] = key
     initBuffers()
 
 def create_scratch_buffer():
@@ -51,41 +51,9 @@ def create_scratch_buffer():
     GLOBALS["BUFFERS"].append(state)
     return len(GLOBALS["BUFFERS"]) - 1
 
-def handle_buffer_switch():
-    save_current_buffer_state()
-    next_idx = (GLOBALS["CURRENT_BUFFER_INDEX"] + 1)
-    if next_idx >= len(GLOBALS["BUFFERS"]):
-        next_idx = create_scratch_buffer()
-    load_buffer_state(next_idx)
-
 def handle_go_to_main_buffer():
     save_current_buffer_state()
     load_buffer_state(0)
-
-def handle_execute_buffer():
-    import subprocess
-    # On rejoint les lignes du buffer actuel
-    command = "\n".join(GLOBALS["BUFFER"])
-    if not command.strip(): return
-    
-    # On pourrait parser ici des commandes spécifiques à 'led'
-    # Pour l'instant, on exécute comme une commande shell
-    try:
-        # On sort du mode plein écran temporairement pour voir la sortie ? 
-        # Ou on capture et on affiche dans un nouveau buffer ?
-        # L'énoncé suggère d'utiliser le texte pour "exécuter des commandes shell"
-        # On va tenter une exécution simple et afficher le résultat dans un nouveau buffer
-        result = subprocess.run(command, shell=True, capture_output=True, text=True)
-        output = result.stdout + result.stderr
-        
-        save_current_buffer_state()
-        new_idx = create_scratch_buffer()
-        GLOBALS["BUFFERS"][new_idx]["BUFFER"] = output.split("\n")
-        GLOBALS["BUFFERS"][new_idx]["COLUMN_INDEX"] = [len(l) for l in GLOBALS["BUFFERS"][new_idx]["BUFFER"]]
-        GLOBALS["BUFFERS"][new_idx]["NUMBER_OF_DIGITS"] = get_max_digit_number(len(GLOBALS["BUFFERS"][new_idx]["BUFFER"]))
-        load_buffer_state(new_idx)
-    except Exception as e:
-        pass
 
 
 def get_max_digit_number(integer: int)->int:
@@ -280,15 +248,9 @@ def handle_base_events(char: chr)->bool:
             GLOBALS["COLUMN_INDEX"][GLOBALS["LINE_INDEX"]] += 4
             GLOBALS["IS_FILE_SAVED"] = False
 
-        elif char == GLOBALS["CTRL_B_KEY"]:
-            handle_buffer_switch()
-
         elif char == GLOBALS["CTRL_G_KEY"]:
             handle_go_to_main_buffer()
 
-        elif char == GLOBALS["CTRL_E_KEY"]:
-            handle_execute_buffer()
-        
         else:
             char_decoded = char.decode("utf-8","replace")
             if char_decoded.isprintable():
