@@ -31,6 +31,20 @@ def openFile(filename: str,line_index: int = 0):
     except Exception:
         GLOBALS["LEXER"] = TextLexer()
 
+    # Initialisation de la liste des buffers avec le fichier ouvert
+    from base_events import save_current_buffer_state
+    GLOBALS["BUFFERS"] = [{
+        "FILENAME": GLOBALS["FILENAME"],
+        "BUFFER": list(GLOBALS["BUFFER"]),
+        "LINE_INDEX": GLOBALS["LINE_INDEX"],
+        "COLUMN_INDEX": list(GLOBALS["COLUMN_INDEX"]),
+        "NUMBER_OF_DIGITS": GLOBALS["NUMBER_OF_DIGITS"],
+        "IS_FILE_SAVED": GLOBALS["IS_FILE_SAVED"],
+        "LEXER": GLOBALS["LEXER"],
+        "TYPE": "FILE"
+    }]
+    GLOBALS["CURRENT_BUFFER_INDEX"] = 0
+
     initBuffers()
 
 def init(argv: List[str]):
