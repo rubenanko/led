@@ -10,6 +10,51 @@ def initBuffers():
     GLOBALS["LINE_BUFFER_LEFT"] = GLOBALS["BUFFER"][GLOBALS["LINE_INDEX"]][:GLOBALS["COLUMN_INDEX"][GLOBALS["LINE_INDEX"]]]
     GLOBALS["LINE_BUFFER_RIGHT"] = GLOBALS["BUFFER"][GLOBALS["LINE_INDEX"]][GLOBALS["COLUMN_INDEX"][GLOBALS["LINE_INDEX"]]:] 
 
+def save_current_buffer_state():
+    if not GLOBALS["BUFFERS"]: return
+    key = GLOBALS["CURRENT_BUFFER_KEY"]
+    state = {
+        "FILENAME": GLOBALS["FILENAME"],
+        "BUFFER": list(GLOBALS["BUFFER"]),
+        "LINE_INDEX": GLOBALS["LINE_INDEX"],
+        "COLUMN_INDEX": list(GLOBALS["COLUMN_INDEX"]),
+        "NUMBER_OF_DIGITS": GLOBALS["NUMBER_OF_DIGITS"],
+        "IS_FILE_SAVED": GLOBALS["IS_FILE_SAVED"],
+        "LEXER": GLOBALS["LEXER"],
+        "TYPE": GLOBALS["BUFFERS"][key].get("TYPE", "FILE")
+    }
+    GLOBALS["BUFFERS"][key] = state
+
+def load_buffer_state(key):
+    state = GLOBALS["BUFFERS"][key]
+    GLOBALS["FILENAME"] = state["FILENAME"]
+    GLOBALS["BUFFER"] = state["BUFFER"]
+    GLOBALS["LINE_INDEX"] = state["LINE_INDEX"]
+    GLOBALS["COLUMN_INDEX"] = state["COLUMN_INDEX"]
+    GLOBALS["NUMBER_OF_DIGITS"] = state["NUMBER_OF_DIGITS"]
+    GLOBALS["IS_FILE_SAVED"] = state["IS_FILE_SAVED"]
+    GLOBALS["LEXER"] = state["LEXER"]
+    GLOBALS["CURRENT_BUFFER_KEY"] = key
+    initBuffers()
+
+def create_scratch_buffer():
+    state = {
+        "FILENAME": f"scratch_{len(GLOBALS['BUFFERS'])}",
+        "BUFFER": [""],
+        "LINE_INDEX": 0,
+        "COLUMN_INDEX": [0],
+        "NUMBER_OF_DIGITS": 1,
+        "IS_FILE_SAVED": True,
+        "LEXER": None,
+        "TYPE": "SCRATCH"
+    }
+    GLOBALS["BUFFERS"].append(state)
+    return len(GLOBALS["BUFFERS"]) - 1
+
+def handle_go_to_main_buffer():
+    save_current_buffer_state()
+    load_buffer_state(0)
+
 
 def get_max_digit_number(integer: int)->int:
     if integer < 10:  return 1
@@ -203,7 +248,9 @@ def handle_base_events(char: chr)->bool:
             GLOBALS["COLUMN_INDEX"][GLOBALS["LINE_INDEX"]] += 4
             GLOBALS["IS_FILE_SAVED"] = False
 
-        
+        elif char == GLOBALS["CTRL_G_KEY"]:
+            handle_go_to_main_buffer()
+
         else:
             char_decoded = char.decode("utf-8","replace")
             if char_decoded.isprintable():
